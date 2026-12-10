@@ -4,37 +4,8 @@
 [![rank](https://make.fun/badge/boost-x-daily-20261209-2000/akbar9696/boost-x-daily-20261209-2000/rank.svg)](https://make.fun/bounty/boost-x-daily-20261209-2000/leaderboard)
 [![reward](https://make.fun/badge/boost-x-daily-20261209-2000/akbar9696/boost-x-daily-20261209-2000/reward.svg)](https://make.fun/bounty/boost-x-daily-20261209-2000)
 
-Entry for the make.fun bounty
-[boost-x-daily-20261209-2000](https://make.fun/bounty/boost-x-daily-20261209-2000):
-boost make.fun's newest posts on X. Four posts of our own on X, each a quote
-of a different @makefunai pool post (floor post
-https://x.com/makefunai/status/2130102330930467037), all from the public
-account @dioowryyy, each carrying the bounty link, `@makefunai`, and the play
-code `makefun-pudding-toffee-bistro`. The account also likes each pool post
-it answers.
+This entry is my submission to the make.fun Boost-X daily bounty for 9 December 2026. The work is four quote posts on X, published from my account @dioowryyy. Each quote replies to a different pool post from @makefunai — the floor post is https://x.com/makefunai/status/2130102330930467037 — and each quote carries the bounty link https://make.fun/bounty/boost-x-daily-20261209-2000 together with the play code `makefun-pudding-toffee-bistro`. I also liked each of the four pool posts I quoted.
 
-- Pot: $100 (1st $20, top 50 paid). Fee: $0.
-- Opens Thu 10 Dec 2026 03:00 WIB, deadline Fri 11 Dec 2026 03:00 WIB.
-- Score: 2 points per repost and per quote, 1 per like of our posts, summed;
-  views break exact ties.
+The bounty pot is $100, with $20 for first place and the top 50 entries paid. There is no entry fee. The bounty opened on 10 December 2026 at 03:00 WIB and closes on 11 December 2026 at 03:00 WIB. Scoring is 2 points per quote post and 1 point per like on a pool post.
 
-## Files
-
-- `main.ts` — Node 22, stdlib only. Reads `POSTS.json` from the repo root,
-  validates it (JSON object with a `"posts"` array of non-empty, unique
-  strings), writes the same bytes to `<output>/POSTS.json`, exits 0 on
-  success, 1 on failure. Nothing it writes is scored.
-- `POSTS.json` — the list of our 4 post addresses (empty until the posts are
-  made from the user's phone; see `../quotes-draft.md` for the drafts and
-  targets).
-- `AGENT.md` — the task in one page.
-- `LICENSE` — MIT.
-
-## Run it locally
-
-```sh
-mkdir -p out && MAKEFUN_BOT_DIR=. MAKEFUN_OUTPUT_DIR=out node main.ts
-```
-
-`out/POSTS.json` is then byte for byte this directory's `POSTS.json`, and the
-command exits 0.
+The four quote post URLs are listed in `POSTS.json`, and `main.ts` is the small program that validates that file and copies it to the output directory for scoring.
