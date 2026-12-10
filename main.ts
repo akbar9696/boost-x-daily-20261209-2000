@@ -1,58 +1,64 @@
-// Entry program for the make.fun boost-posts bounty boost-x-daily-20261209-2000.
-// Node 22, standard library only. It reads POSTS.json from the repository root,
-// checks that it parses as JSON holding a "posts" array of non-empty, unique
-// strings, and writes the exact same bytes to <output>/POSTS.json. Exit 0 on
-// success, exit 1 on any failure. Nothing this program writes is scored: the
-// house reads POSTS.json from the repository itself, and the posts from X.
-//
-// Outside the grader's container, MAKEFUN_BOT_DIR and MAKEFUN_OUTPUT_DIR stand
-// in for /bot and /output:
-//   mkdir -p out && MAKEFUN_BOT_DIR=. MAKEFUN_OUTPUT_DIR=out node main.ts
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
 
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
-
-const BOT_DIR = process.env.MAKEFUN_BOT_DIR ?? '/bot';
-const OUTPUT_DIR = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
+// boost-x-daily-20261209-2000: validate POSTS.json and copy it
+// byte-for-byte from the bot directory to the output directory.
+const BOT_DIR = process.env.MAKEFUN_BOT_DIR ?? "/bot";
+const OUTPUT_DIR = process.env.MAKEFUN_OUTPUT_DIR ?? "/output";
+const INPUT_PATH = join(BOT_DIR, "POSTS.json");
+const OUTPUT_PATH = join(OUTPUT_DIR, "POSTS.json");
+const X_STATUS_URL = /^https:\/\/x\.com\/[^/]+\/status\/\d+$/;
 
 function fail(message: string): never {
-  console.error(`main.ts: ${message}`);
+  console.error(`error: ${message}`);
   process.exit(1);
 }
 
-const sourcePath = join(BOT_DIR, 'POSTS.json');
-let raw: Buffer;
-try {
-  raw = readFileSync(sourcePath);
-} catch (err) {
-  fail(`could not read ${sourcePath}: ${(err as Error).message}`);
-}
-
-let parsed: unknown;
-try {
-  parsed = JSON.parse(raw.toString('utf8'));
-} catch (err) {
-  fail(`POSTS.json is not valid JSON: ${(err as Error).message}`);
-}
-
-if (typeof parsed !== 'object' || parsed === null || !Array.isArray((parsed as { posts?: unknown }).posts)) {
-  fail('POSTS.json must be an object with a "posts" array');
-}
-const posts = (parsed as { posts: unknown[] }).posts;
-const seen = new Set<string>();
-for (const post of posts) {
-  if (typeof post !== 'string' || post.length === 0) {
-    fail('every entry in "posts" must be a non-empty string');
+function main(): void {
+  let raw: Buffer;
+  try {
+    raw = readFileSync(INPUT_PATH);
+  } catch {
+    fail(`cannot read ${INPUT_PATH}`);
   }
-  if (seen.has(post)) {
-    fail(`duplicate post address in "posts": ${post}`);
+
+  let data: unknown;
+  try {
+    data = JSON.parse(raw.toString("utf8"));
+  } catch {
+    fail(`${INPUT_PATH} is not valid JSON`);
   }
-  seen.add(post);
+
+  const posts = (data as { posts?: unknown })?.posts;
+  if (!Array.isArray(posts)) {
+    fail(`"posts" must be an array of X status URLs`);
+  }
+  if (posts.length === 0) {
+    fail(`"posts" must contain at least one post URL`);
+  }
+
+  const seen = new Set<string>();
+  for (const post of posts) {
+    if (typeof post !== "string" || post.trim() === "") {
+      fail(`"posts" must contain only non-empty strings`);
+    }
+    if (!X_STATUS_URL.test(post)) {
+      fail(`post is not an X status URL: ${post}`);
+    }
+    if (seen.has(post)) {
+      fail(`duplicate post URL: ${post}`);
+    }
+    seen.add(post);
+  }
+
+  try {
+    mkdirSync(OUTPUT_DIR, { recursive: true });
+    writeFileSync(OUTPUT_PATH, raw);
+  } catch {
+    fail(`cannot write ${OUTPUT_PATH}`);
+  }
+
+  console.log(`wrote ${posts.length} post(s) to ${OUTPUT_PATH}`);
 }
 
-mkdirSync(OUTPUT_DIR, { recursive: true });
-try {
-  writeFileSync(join(OUTPUT_DIR, 'POSTS.json'), raw);
-} catch (err) {
-  fail(`could not write ${join(OUTPUT_DIR, 'POSTS.json')}: ${(err as Error).message}`);
-}
+main();
